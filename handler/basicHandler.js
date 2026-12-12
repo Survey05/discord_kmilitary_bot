@@ -51,14 +51,25 @@ if (!['정보등록', '전역일', '리스트', '자대등록', '자대', '입�
   }
 
   if (commandName === '리스트') {
-    const list = Object.entries(data)
+    const today = dayjs().format('YYYY-MM-DD');
+    const sorted = Object.entries(data)
       .filter(([_, info]) => info.dischargeDate)
-      .sort((a, b) => new Date(a[1].dischargeDate) - new Date(b[1].dischargeDate))
-      .map(([name, info], i) => `${i + 1}. \`${name}\` - 전역일: \`${info.dischargeDate}\``);
+      .sort((a, b) => new Date(a[1].dischargeDate) - new Date(b[1].dischargeDate));
 
-    return interaction.reply(list.length
-      ? `📋 전역일 순으로 정렬된 사용자 목록:\n${list.join('\n')}`
-      : '등록된 사용자가 없습니다.');
+    if (!sorted.length) return interaction.reply('등록된 사용자가 없습니다.');
+
+    const formatList = entries => entries
+      .map(([name, info], i) => `${i + 1}. \`${name}\` - 전역일: \`${info.dischargeDate}\``)
+      .join('\n');
+
+    const serving = sorted.filter(([_, info]) => info.dischargeDate > today);
+    const discharged = sorted.filter(([_, info]) => info.dischargeDate <= today);
+
+    const sections = [];
+    if (serving.length) sections.push(`📋 전역일 순으로 정렬된 사용자 목록:\n${formatList(serving)}`);
+    if (discharged.length) sections.push(`🎉 전역한 사용자:\n${formatList(discharged)}`);
+
+    return interaction.reply(sections.join('\n--------------------\n'));
   }
 
 
