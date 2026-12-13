@@ -3,7 +3,7 @@ const path = require('path');
 const dayjs = require('dayjs');
 
 const dataPath = path.join(__dirname, '..', 'data', 'data.json');
-const servicePeriods = { 육군: 18, 해군: 20, 공군: 21 };
+const servicePeriods = { 육군: 18, 해병대: 18, 해군: 20, 공군: 21};
 
 function loadData() {
   if (!fs.existsSync(dataPath)) return {};
